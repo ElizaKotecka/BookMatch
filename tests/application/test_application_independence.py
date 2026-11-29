@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 APPLICATION_DIR = Path(__file__).resolve().parents[2] / "application"
-FORBIDDEN_PREFIXES = ("django", "rest_framework", "drf_spectacular", "catalog", "bookswipe")
+FORBIDDEN_PREFIXES = ("django", "rest_framework", "drf_spectacular", "catalog", "bookmatch")
 
 
 def _imported_modules(path: Path) -> list[str]:

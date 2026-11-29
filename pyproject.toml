@@ -1,11 +1,11 @@
 [project]
-name = "bookswipe"
+name = "bookmatch"
 version = "0.1.0"
 description = "Tinder dla książek – projekt na kurs ASP.NET Core (w Django) i zalążek pracy licencjackiej"
 requires-python = ">=3.11"
 
 [tool.pytest.ini_options]
-DJANGO_SETTINGS_MODULE = "bookswipe.settings"
+DJANGO_SETTINGS_MODULE = "bookmatch.settings"
 pythonpath = ["."]
 testpaths = ["tests"]
 addopts = "-ra"

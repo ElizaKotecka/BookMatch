@@ -1,4 +1,4 @@
-# BookSwipe
+# BookMatch
 
 „Tinder dla książek” – projekt na kurs ASP.NET Core (realizowany w Pythonie + Django) i zalążek pracy licencjackiej.
 
