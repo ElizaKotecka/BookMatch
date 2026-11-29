@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Django
+db.sqlite3
+*.log
+.env
+
+# IDE / system
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+
+# Dokumentacja robocza (wymagania kursu, pytania, decyzje) – tylko lokalnie
+docs/
