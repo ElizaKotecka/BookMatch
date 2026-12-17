@@ -1,4 +1,4 @@
-# Obiekty wartości, identyfikatory i niezmienniki - BookMatch
+# Obiekty wartości i identyfikatory - BookMatch
 
 Na podstawie tablicy Event Storming z Lab 1.
 
@@ -31,13 +31,3 @@ Skąd się wzięły:
 
 
 Każdy identyfikator to osobna mała klasa z jednym polem UUID (`@dataclass(frozen=True) class BookId: value: UUID`). Dzięki temu nie da się pomylić np. identyfikatora książki z identyfikatorem czytelnika.
-
-## Niezmienniki - Pula propozycji
-
-Agregat `RecommendationPool` (Przeglądanie i rekomendacje z tablicy Event Storming).
-
-| Agregat | Reguła | Wyjątek |
-| --- | --- | --- |
-| `RecommendationPool` | Czytelnik bez Premium nie może polubić ani odrzucić więcej książek w ciągu dnia, niż pozwala dzienny limit | `DailySwipeLimitExceededException` |
-| `RecommendationPool` | Cofnąć można tylko ostatnią decyzję, a gdy nie ma żadnej decyzji, nie ma czego cofać | `NothingToUndoException` |
-| `RecommendationPool` | Odrzucona książka nie wraca do puli przez 6 miesięcy od odrzucenia | `BookRecentlyRejectedException` |

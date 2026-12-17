@@ -41,6 +41,9 @@ stateDiagram-v2
 | `Subscription` | Nie można odnowić subskrypcji z anulowanym odnawianiem  | `RenewalCancelledException` |
 | `Subscription` | Nie można aktywować ani odnowić wygasłej subskrypcji  | `SubscriptionExpiredException` |
 | `ReadingList` | Można ocenić tylko zakończoną książkę | `BookNotFinishedException` |
+| `RecommendationPool` | Czytelnik bez Premium nie może polubić ani odrzucić więcej książek w ciągu dnia, niż pozwala dzienny limit | `DailySwipeLimitExceededException` |
+| `RecommendationPool` | Cofnąć można tylko ostatnią decyzję, a gdy nie ma żadnej decyzji, nie ma czego cofać | `NothingToUndoException` |
+| `RecommendationPool` | Odrzucona książka nie wraca do puli przez 6 miesięcy od odrzucenia | `BookRecentlyRejectedException` |
 
 ## Scenariusze Given-When-Then
 
