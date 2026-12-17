@@ -18,5 +18,5 @@ db.sqlite3
 Thumbs.db
 desktop.ini
 
-# Dokumentacja robocza (wymagania kursu, pytania, decyzje) – tylko lokalnie
-docs/
+# Notatki robocze (materiały kursów, pytania, decyzje) – tylko lokalnie
+notatki/
