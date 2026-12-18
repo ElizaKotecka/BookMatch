@@ -7,43 +7,41 @@ wersją korzystającą z bazy danych.
 import threading
 from dataclasses import replace
 from datetime import datetime, timezone
-from typing import Any, Generic, TypeVar
+from typing import Any
 from uuid import UUID
 
 from django.conf import settings
 
 from .entities import BaseModel, Book, Tag
 
-T = TypeVar("T", bound=BaseModel)
-
 
 def _now() -> datetime:
     return datetime.now(timezone.utc)
 
 
-class InMemoryRepository(Generic[T]):
+class InMemoryRepository:
     """CRUD na słowniku w pamięci. Usuwanie jest logiczne (flaga `deleted`)."""
 
-    def __init__(self, entity_class: type[T]) -> None:
+    def __init__(self, entity_class: type[BaseModel]) -> None:
         self._entity_class = entity_class
         self._lock = threading.Lock()
         self.clear()
 
     def clear(self) -> None:
         """Usuwa wszystkie dane i zeruje licznik identyfikatorów."""
-        self._items: dict[int, T] = {}
+        self._items: dict[int, BaseModel] = {}
         self._next_id = 1
 
-    def list(self) -> list[T]:
+    def list(self) -> list[BaseModel]:
         return [item for item in self._items.values() if not item.deleted]
 
-    def get(self, entity_id: int) -> T | None:
+    def get(self, entity_id: int) -> BaseModel | None:
         item = self._items.get(entity_id)
         if item is None or item.deleted:
             return None
         return item
 
-    def add(self, user_id: UUID, **fields: Any) -> T:
+    def add(self, user_id: UUID, **fields: Any) -> BaseModel:
         with self._lock:
             entity = self._entity_class(
                 id=self._next_id,
@@ -55,7 +53,7 @@ class InMemoryRepository(Generic[T]):
             self._next_id += 1
             return entity
 
-    def update(self, entity_id: int, user_id: UUID, **fields: Any) -> T | None:
+    def update(self, entity_id: int, user_id: UUID, **fields: Any) -> BaseModel | None:
         with self._lock:
             current = self.get(entity_id)
             if current is None:

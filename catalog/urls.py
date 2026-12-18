@@ -1,9 +1,8 @@
-from rest_framework.routers import DefaultRouter
+from django.urls import path
 
-from .views import BookViewSet, TagViewSet
+from . import views
 
-router = DefaultRouter()
-router.register("books", BookViewSet, basename="book")
-router.register("tags", TagViewSet, basename="tag")
-
-urlpatterns = router.urls
+urlpatterns = [
+    path("books/", views.BookListView.as_view()),
+    path("books/<int:book_id>/", views.BookDetailView.as_view()),
+]

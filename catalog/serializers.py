@@ -30,23 +30,21 @@ class BookSerializer(AuditFieldsSerializer):
 
     # Odczyt: pełne obiekty tagów. Zapis: lista identyfikatorów tagów.
     tags = TagSerializer(many=True, read_only=True)
+    # source="tags" - po walidacji lista trafia do pola "tags" książki
     tag_ids = serializers.ListField(
         child=serializers.IntegerField(),
+        source="tags",
         write_only=True,
         required=False,
         default=list,
     )
 
     def validate_tag_ids(self, tag_ids: list[int]):
-        found, missing = [], []
-        for tag_id in dict.fromkeys(tag_ids):  # usuwa duplikaty, zachowuje kolejność
+        # zamieniamy id na obiekty Tag
+        tags = []
+        for tag_id in tag_ids:
             tag = tag_repository.get(tag_id)
-            (found if tag else missing).append(tag or tag_id)
-        if missing:
-            raise serializers.ValidationError(f"Nie znaleziono tagów o id: {missing}")
-        return found
-
-    def to_internal_value(self, data):
-        values = super().to_internal_value(data)
-        values["tags"] = values.pop("tag_ids")
-        return values
+            if tag is None:
+                raise serializers.ValidationError(f"Nie znaleziono tagu o id {tag_id}.")
+            tags.append(tag)
+        return tags
