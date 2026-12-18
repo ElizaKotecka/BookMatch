@@ -1,0 +1,242 @@
+openapi: 3.1.0
+info:
+  title: BookMatch - Katalog książek API
+  version: 1.0.0
+  description: >
+    Mikroserwis Katalog książek (Supporting) z mapy kontekstów BookMatch.
+    Jest dostawcą (upstream) w relacji Customer-Supplier dla Przeglądania i rekomendacji
+    oraz Listy lektur. Importuje książki z Open Library przez Anti-Corruption Layer.
+
+servers:
+  - url: http://localhost:8000
+    description: Lokalnie
+  - url: http://catalog:8000
+    description: Sieć wewnętrzna Docker Compose
+
+paths:
+  /api/v1/books/{bookId}:
+    get:
+      operationId: getBook
+      parameters:
+        - $ref: '#/components/parameters/BookId'
+      responses:
+        '200':
+          description: Książka znaleziona
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookResponse'
+              examples:
+                book:
+                  $ref: '#/components/examples/BookExample'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /api/v1/genres/{genre}/books:
+    get:
+      operationId: listBooksByGenre
+      parameters:
+        - name: genre
+          in: path
+          required: true
+          description: Gatunek książki
+          schema:
+            $ref: '#/components/schemas/Genre'
+          example: crime
+      responses:
+        '200':
+          description: Lista książek
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BookResponse'
+              examples:
+                books:
+                  value:
+                    - bookId: 3f2b8c1e-6a4d-4b7e-9c2a-1d5e8f0a7b31
+                      isbn: '9788324031455'
+                      title: Morderstwo w Orient Expressie
+                      authors: [Agatha Christie]
+                      genres: [crime, classics]
+                      publicationYear: 2008
+                      coverUrl: null
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /api/v1/books/imports:
+    post:
+      operationId: importBook
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImportBookRequest'
+            examples:
+              import:
+                value:
+                  isbn: '9788324031455'
+      responses:
+        '201':
+          description: Książka zaimportowana do katalogu
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+components:
+  parameters:
+    BookId:
+      name: bookId
+      in: path
+      required: true
+      description: Identyfikator książki (BookId)
+      schema:
+        type: string
+        format: uuid
+      example: 3f2b8c1e-6a4d-4b7e-9c2a-1d5e8f0a7b31
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Unikalny klucz żądania. Powtórzenie z tym samym kluczem nie tworzy drugiej książki.
+      schema:
+        type: string
+        format: uuid
+
+  schemas:
+    Isbn:
+      description: Obiekt wartości Isbn - 10 lub 13 cyfr (ISBN-10 może kończyć się na X)
+      type: string
+      pattern: '^(\d{9}[\dX]|\d{13})$'
+
+    Genre:
+      type: string
+      enum: [crime, fantasy, romance, science_fiction, horror, biography, classics]
+
+    ImportBookRequest:
+      type: object
+      additionalProperties: false
+      required: [isbn]
+      properties:
+        isbn:
+          $ref: '#/components/schemas/Isbn'
+
+    BookResponse:
+      type: object
+      required: [bookId, isbn, title, authors, genres, publicationYear, coverUrl]
+      properties:
+        bookId:
+          type: string
+          format: uuid
+        isbn:
+          $ref: '#/components/schemas/Isbn'
+        title:
+          type: string
+          maxLength: 300
+        authors:
+          type: array
+          items:
+            type: string
+        genres:
+          type: array
+          items:
+            $ref: '#/components/schemas/Genre'
+        publicationYear:
+          description: Pusty, gdy nie udało się odczytać roku z Open Library
+          type: [integer, 'null']
+          minimum: 1450
+          maximum: 2100
+        coverUrl:
+          type: [string, 'null']
+          format: uri
+
+    ProblemDetails:
+      description: Błąd w formacie RFC 9457
+      type: object
+      required: [type, title, status, errorCode]
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: [string, 'null']
+        errorCode:
+          type: string
+
+  examples:
+    BookExample:
+      value:
+        bookId: 3f2b8c1e-6a4d-4b7e-9c2a-1d5e8f0a7b31
+        isbn: '9788324031455'
+        title: Morderstwo w Orient Expressie
+        authors: [Agatha Christie]
+        genres: [crime, classics]
+        publicationYear: 2008
+        coverUrl: https://covers.openlibrary.org/b/isbn/9788324031455-L.jpg
+
+  responses:
+    BadRequest:
+      description: Złe dane wejściowe (np. zły format UUID, nieznane pole w JSON)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    NotFound:
+      description: Brak książki w katalogu albo w Open Library
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Conflict:
+      description: Książka o tym ISBN jest już w katalogu
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    UnprocessableEntity:
+      description: Dane mają dobry format, ale łamią regułę (np. zła cyfra kontrolna ISBN)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    ServiceUnavailable:
+      description: Katalog albo Open Library chwilowo nie działa
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
