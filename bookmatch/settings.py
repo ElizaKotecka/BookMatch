@@ -139,7 +139,7 @@ REST_FRAMEWORK = {
 
 SPECTACULAR_SETTINGS = {
     "TITLE": "BookMatch API",
-    "DESCRIPTION": "Katalog książek i tagów (Lab 1 – CRUD w pamięci).",
+    "DESCRIPTION": "Katalog książek (Lab 1) i pula propozycji (Lab 3).",
     "VERSION": "0.1.0",
 }
 
